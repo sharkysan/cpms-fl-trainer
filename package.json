@@ -1,7 +1,21 @@
 {
-  "name": "react-example",
+  "name": "cpms-fl-pruefungstrainer",
+  "description": "CPMS-FL Prüfungstrainer (ICPMSB Lehrplan 3.0) – Lernmodule, 56 Lernkarten, 60 Prüfungsfragen und Simulation zu EU-MDR, ISO 13485, ISO 14971, IEC 62304, IEC 62366-1, FHIR & IT-Sicherheit.",
+  "keywords": [
+    "cpms-fl",
+    "medical-software",
+    "eu-mdr",
+    "iec-62304",
+    "iso-14971",
+    "iso-13485",
+    "iec-62366",
+    "medtech",
+    "regulatory-affairs",
+    "flashcards",
+    "exam-prep"
+  ],
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -27,7 +41,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",

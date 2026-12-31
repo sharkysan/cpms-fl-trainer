@@ -1,6 +1,6 @@
 {
   "name": "CPMS-FL Prüfungstrainer",
-  "description": "Praxisnahe Prüfungsvorbereitung für Certified Professional for Medical Software – Foundation Level (ICPMSB Lehrplan v3.0) mit Lernmodulen, Lernkarten, Prüfungssimulation und Dokument-Extraktor.",
+  "description": "CPMS-FL Prüfungstrainer (ICPMSB Lehrplan 3.0) – Lernmodule, 56 Lernkarten, 60 Prüfungsfragen und Simulation zu EU-MDR, ISO 13485, ISO 14971, IEC 62304, IEC 62366-1, FHIR & IT-Sicherheit.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
