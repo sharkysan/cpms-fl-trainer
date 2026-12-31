@@ -52,6 +52,7 @@ export function ExamView({
   // Practice mode state
   const [practiceIndex, setPracticeIndex] = useState(0);
   const [selectedPracticeOption, setSelectedPracticeOption] = useState<number | null>(null);
+  const [practiceFinished, setPracticeFinished] = useState(false);
 
   // Simulation mode state
   const [simState, setSimState] = useState<'setup' | 'running' | 'finished'>('setup');
@@ -66,6 +67,7 @@ export function ExamView({
     setModuleFilter(initialModuleFilter);
     setPracticeIndex(0);
     setSelectedPracticeOption(null);
+    setPracticeFinished(false);
   }, [initialModuleFilter]);
 
   useEffect(() => {
@@ -159,6 +161,23 @@ export function ExamView({
     setSimState('finished');
   };
 
+  const isLastPracticeQuestion = safePracticeIndex >= practicePool.length - 1;
+
+  const goToNextPractice = () => {
+    setSelectedPracticeOption(null);
+    if (isLastPracticeQuestion) {
+      setPracticeFinished(true);
+    } else {
+      setPracticeIndex((prev) => Math.min(practicePool.length - 1, prev + 1));
+    }
+  };
+
+  const goToPrevPractice = () => {
+    if (safePracticeIndex <= 0) return;
+    setSelectedPracticeOption(null);
+    setPracticeIndex((prev) => Math.max(0, prev - 1));
+  };
+
   const handleSelectPracticeOption = (idx: number) => {
     if (!currentPracticeQ || selectedPracticeOption !== null) return;
     setSelectedPracticeOption(idx);
@@ -167,7 +186,7 @@ export function ExamView({
 
   // Keyboard shortcuts in Practice Mode (A-D to answer, ArrowRight for next, ArrowLeft for prev)
   useEffect(() => {
-    if (mode !== 'practice' || !currentPracticeQ) return;
+    if (mode !== 'practice' || !currentPracticeQ || practiceFinished) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
@@ -181,11 +200,9 @@ export function ExamView({
       if (optIdx !== -1 && selectedPracticeOption === null) {
         handleSelectPracticeOption(optIdx);
       } else if (e.code === 'ArrowRight') {
-        setSelectedPracticeOption(null);
-        setPracticeIndex((prev) => (prev + 1) % practicePool.length);
+        goToNextPractice();
       } else if (e.code === 'ArrowLeft') {
-        setSelectedPracticeOption(null);
-        setPracticeIndex((prev) => (prev - 1 + practicePool.length) % practicePool.length);
+        goToPrevPractice();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -258,6 +275,7 @@ export function ExamView({
                 setModuleFilter(e.target.value);
                 setPracticeIndex(0);
                 setSelectedPracticeOption(null);
+                setPracticeFinished(false);
               }}
               className="rounded-xl border border-slate-200 bg-[#F6F8FA] px-3 py-2 text-xs font-semibold text-slate-800 focus:border-[#0B5CAD] focus:bg-white focus:outline-none"
             >
@@ -278,6 +296,7 @@ export function ExamView({
                     setCategoryFilter(cat);
                     setPracticeIndex(0);
                     setSelectedPracticeOption(null);
+                    setPracticeFinished(false);
                   }}
                   className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     categoryFilter === cat
@@ -296,6 +315,7 @@ export function ExamView({
                 setOnlyUnmastered((prev) => !prev);
                 setPracticeIndex(0);
                 setSelectedPracticeOption(null);
+                setPracticeFinished(false);
               }}
               className={`whitespace-nowrap shrink-0 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
                 onlyUnmastered
@@ -312,7 +332,82 @@ export function ExamView({
       {/* PRACTICE MODE */}
       {mode === 'practice' && (
         <>
-          {!currentPracticeQ ? (
+          {practiceFinished && practicePool.length > 0 ? (
+            (() => {
+              const masteredInPool = practicePool.filter(
+                (q) => progress.answeredQuestions[q.id]?.correct
+              ).length;
+              const remainingWrong = practicePool.length - masteredInPool;
+              const pct = Math.round((masteredInPool / practicePool.length) * 100);
+              const activeModTitle =
+                moduleFilter === 'all'
+                  ? 'Alle Themengebiete'
+                  : moduleMap.get(moduleFilter)?.title || 'Ausgewähltes Modul';
+
+              return (
+                <div className="mx-auto max-w-2xl rounded-2xl bg-white p-8 sm:p-10 text-center shadow-[0_8px_28px_-12px_rgba(15,23,42,0.09)]">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-[#059669]">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </div>
+                  <p className="mt-4 font-mono text-xs text-slate-500">
+                    Übungsrunde abgeschlossen · {activeModTitle}
+                  </p>
+                  <h2 className="mt-1.5 text-2xl font-bold text-[#0F2942] tabular-nums">
+                    {masteredInPool} von {practicePool.length} Fragen richtig ({pct} %)
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {remainingWrong === 0
+                      ? 'Alle Fragen in dieser Auswahl sind grün beantwortet. Für 100 % Modulfortschritt kannst du als Nächstes die zugehörigen Lernkarten durchgehen.'
+                      : `Es sind noch ${remainingWrong} offene oder falsch beantwortete Fragen in dieser Auswahl.`}
+                  </p>
+
+                  <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                    {remainingWrong > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOnlyUnmastered(true);
+                          setPracticeIndex(0);
+                          setSelectedPracticeOption(null);
+                          setPracticeFinished(false);
+                        }}
+                        className="rounded-xl bg-[#0B5CAD] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#08478A]"
+                      >
+                        Offene / falsche wiederholen ({remainingWrong})
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPracticeIndex(0);
+                        setSelectedPracticeOption(null);
+                        setPracticeFinished(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Runde noch einmal üben
+                    </button>
+                    {moduleFilter !== 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setModuleFilter('all');
+                          setOnlyUnmastered(false);
+                          setPracticeIndex(0);
+                          setSelectedPracticeOption(null);
+                          setPracticeFinished(false);
+                        }}
+                        className="rounded-xl bg-[#0F2942] px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
+                      >
+                        Alle Themengebiete üben
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()
+          ) : !currentPracticeQ ? (
             <div className="mx-auto max-w-2xl rounded-2xl bg-white p-12 text-center shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]">
               <p className="text-base font-semibold text-slate-900">
                 {onlyUnmastered
@@ -325,6 +420,7 @@ export function ExamView({
                   setModuleFilter('all');
                   setCategoryFilter('all');
                   setOnlyUnmastered(false);
+                  setPracticeFinished(false);
                 }}
                 className="mt-5 rounded-lg bg-[#0B5CAD] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#08478A]"
               >
@@ -459,13 +555,9 @@ export function ExamView({
                 <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedPracticeOption(null);
-                      setPracticeIndex(
-                        (prev) => (prev - 1 + practicePool.length) % practicePool.length
-                      );
-                    }}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    disabled={safePracticeIndex === 0}
+                    onClick={goToPrevPractice}
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     Vorherige Frage
@@ -477,14 +569,24 @@ export function ExamView({
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedPracticeOption(null);
-                      setPracticeIndex((prev) => (prev + 1) % practicePool.length);
-                    }}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl bg-[#0B5CAD] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#08478A]"
+                    onClick={goToNextPractice}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-5 py-2.5 text-xs font-semibold text-white transition-colors ${
+                      isLastPracticeQuestion
+                        ? 'bg-[#059669] hover:bg-[#047857]'
+                        : 'bg-[#0B5CAD] hover:bg-[#08478A]'
+                    }`}
                   >
-                    Nächste Frage
-                    <ChevronRight className="h-4 w-4" />
+                    {isLastPracticeQuestion ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4" />
+                        Runde abschließen
+                      </>
+                    ) : (
+                      <>
+                        Nächste Frage
+                        <ChevronRight className="h-4 w-4" />
+                      </>
+                    )}
                   </button>
                 </div>
               </article>

@@ -161,7 +161,8 @@ export function ModulesView({
 
                     <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500 tabular-nums">
                       <span>
-                        {stats.totalCards} Karten · {stats.totalQuestions} Fragen
+                        {stats.knownCards}/{stats.totalCards} Karten · {stats.correctQuestions}/
+                        {stats.totalQuestions} Fragen
                       </span>
                     </div>
 
