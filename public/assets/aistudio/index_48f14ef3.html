@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CPMS-FL Lern- & Prüfungsvorbereitungs-App</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef3f9;
+      --text: #162235;
+      --muted: #5a6b82;
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --primary-soft: #e8f0ff;
+      --success: #0e8a4c;
+      --success-soft: #e6f7ee;
+      --danger: #d93025;
+      --danger-soft: #fdeceb;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --border: #d8e1ec;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(22, 34, 53, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b3c8c, #0f62fe);
+      color: #fff;
+      padding: 20px 24px 0;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.9rem; opacity: 0.9; margin-top: 2px; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 0;
+    }
+    nav.tabs button {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.85);
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    nav.tabs button:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    nav.tabs button.active {
+      color: #fff;
+      border-bottom-color: #ffffff;
+      background: rgba(255,255,255,0.14);
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin: 6px 0 4px; }
+    .stat-sub { font-size: 0.85rem; color: var(--muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    select, input[type="search"] {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .progress-bar-wrap {
+      background: var(--surface-alt);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-bar-fill {
+      background: var(--primary);
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Accordion */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .accordion-header {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      border: none;
+      padding: 14px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .accordion-body {
+      padding: 16px 18px;
+      display: none;
+      border-top: 1px solid var(--border);
+    }
+    .accordion-item.open .accordion-body { display: block; }
+    .accordion-body ul { margin-left: 18px; margin-top: 8px; }
+    .accordion-body li { margin-bottom: 6px; font-size: 0.92rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--surface-alt); font-weight: 700; }
+
+    /* Quiz */
+    .q-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .pill-warn { background: var(--warning-soft); color: var(--warning); }
+    .pill-ok { background: var(--success-soft); color: var(--success); }
+    .question-text { font-size: 1.08rem; font-weight: 600; margin-bottom: 14px; }
+    .options-list { display: grid; gap: 10px; }
+    .option-btn {
+      text-align: left;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .option-btn.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+    .option-btn.correct { border-color: var(--success); background: var(--success-soft); color: #095830; font-weight: 600; }
+    .option-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: #9c1c15; font-weight: 600; }
+    .explanation {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+    }
+
+    /* Exam nav grid */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .timer {
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer.low { background: var(--danger-soft); color: var(--danger); }
+    .nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .nav-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-dot.answered { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .nav-dot.flagged { border-color: var(--warning); background: var(--warning-soft); color: var(--warning); }
+    .nav-dot.current { outline: 2px solid var(--text); }
+
+    /* Flashcards */
+    .flashcard-stage {
+      perspective: 1200px;
+      max-width: 680px;
+      margin: 0 auto 18px;
+    }
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 260px;
+      transform-style: preserve-3d;
+      transition: transform 0.45s ease;
+      cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .fc-back { transform: rotateY(180deg); background: #f8fbff; }
+    .fc-title { font-size: 1.25rem; font-weight: 700; margin: 10px 0; }
+    .fc-hint { font-size: 0.88rem; color: var(--muted); margin-top: 10px; font-style: italic; }
+
+    .module-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .module-bar-item { background: var(--surface-alt); padding: 10px 12px; border-radius: 8px; }
+    .module-bar-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <h1>CPMS-FL Lern- & Prüfungsvorbereitungs-App</h1>
+          <p>Certified Professional for Medical Software – Foundation Level (ICPMSB Lehrplan V3.0 · Offline-Version)</p>
+        </div>
+        <span class="badge">32 Fragen / 60 Min. · 60 % zum Bestehen</span>
+      </div>
+      <nav class="tabs" id="mainTabs">
+        <button data-tab="overview" class="active">Übersicht</button>
+        <button data-tab="summary">Zusammenfassung</button>
+        <button data-tab="practice">Übungsmodus (50)</button>
+        <button data-tab="exam">Prüfungssimulation</button>
+        <button data-tab="flashcards">Lernkarten (46)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-label">Beantwortete Übungsfragen</div>
+          <div class="stat-value" id="statPracticeDone">0 / 50</div>
+          <div class="stat-sub" id="statPracticeAcc">Genauigkeit: –</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gelernte Lernkarten</div>
+          <div class="stat-value" id="statCardsDone">0 / 46</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" id="statCardsBar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Letzte Prüfungssimulation</div>
+          <div class="stat-value" id="statLastExam">–</div>
+          <div class="stat-sub" id="statLastExamSub">Noch keine Simulation absolviert</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Prüfungsdaten & Schweiz-Hinweis</h2>
+        <p class="muted" style="margin-top:6px;">
+          Die CPMS-FL-Prüfung umfasst <strong>32 Multiple-Choice-Fragen</strong> in <strong>60 Minuten</strong>. Zum Bestehen sind mindestens <strong>60 % (20 von 32 Punkten)</strong> erforderlich.
+          Für die Schweiz gilt ergänzend die <strong>Medizinprodukteverordnung (MepV)</strong> unter Aufsicht von <strong>Swissmedic</strong>, die sich inhaltlich eng an die EU-MDR (2017/745) anlehnt.
+        </p>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="switchTab('practice')">Übungsmodus starten</button>
+          <button class="btn" onclick="switchTab('exam')">Prüfungssimulation öffnen</button>
+          <button class="btn" onclick="switchTab('summary')">Zusammenfassung lesen</button>
+          <button class="btn btn-danger" onclick="resetProgress()">Lernstand zurücksetzen</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lernfortschritt nach Modul</h2>
+        <div class="module-bars" id="overviewModuleBars" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="card">
+        <div class="controls-bar">
+          <div>
+            <h2>Stoff-Zusammenfassung & Normen-Spickzettel</h2>
+            <p class="muted">Alle prüfungsrelevanten Module inkl. QMH, Vorgabedokument vs. Aufzeichnung, Interoperabilität & IT-Sicherheit.</p>
+          </div>
+          <input type="search" id="summarySearch" placeholder="Zusammenfassung durchsuchen..." style="min-width:250px;">
+        </div>
+        <div id="summaryAccordions"></div>
+      </div>
+
+      <div class="card">
+        <h2>Normen-Spickzettel (Auf einen Blick)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Norm / Regelwerk</th>
+                <th>Kernzweck</th>
+                <th>Wichtigster Merksatz für die Prüfung</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>EU-MDR (2017/745)</strong></td><td>Rechtsrahmen Medizinprodukte EU</td><td>Gilt unmittelbar (Durchgriffswirkung); Regel 11 für Software-Klassifizierung.</td></tr>
+              <tr><td><strong>EN ISO 13485:2016</strong></td><td>Qualitätsmanagementsystem</td><td>QMH, gelenkte Dokumente vs. Aufzeichnungen; Software als Messmittel validieren.</td></tr>
+              <tr><td><strong>EN ISO 14971:2019</strong></td><td>Risikomanagement</td><td>Begriffskette: Gefährdung → Situation → Schaden; Design &gt; Schutz &gt; Hinweis.</td></tr>
+              <tr><td><strong>EN 62304 (+A1:2015)</strong></td><td>Software-Lebenszyklus</td><td>Sicherheitsklassen A/B/C; Klassenreduktion nur durch Maßnahmen außerhalb der SW.</td></tr>
+              <tr><td><strong>EN 62366-1:2015</strong></td><td>Gebrauchstauglichkeit</td><td>Formative Evaluation (begleitend) vs. summative Evaluation (validierend).</td></tr>
+              <tr><td><strong>HL7 FHIR / DICOM</strong></td><td>Medizinische Interoperabilität</td><td>FHIR = REST/JSON-Ressourcen; DICOM = Bilddaten + Metadaten.</td></tr>
+              <tr><td><strong>CIA / STRIDE / SBOM</strong></td><td>IT-Sicherheit</td><td>Vertraulichkeit, Integrität, Verfügbarkeit; SBOM listet alle Drittkomponenten.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section id="tab-practice" class="tab-panel">
+      <div class="card">
+        <div class="controls-bar">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <select id="practiceModuleFilter">
+              <option value="all">Alle Module</option>
+            </select>
+            <select id="practiceLevelFilter">
+              <option value="all">Alle Stufen (Grundlagen + Szenario)</option>
+              <option value="Grundlagen">Nur Grundlagen (32)</option>
+              <option value="Szenario">Nur Szenario (18)</option>
+            </select>
+          </div>
+          <div class="muted" id="practiceCounter">Frage 1 / 50</div>
+        </div>
+
+        <div id="practiceContainer"></div>
+
+        <div style="display:flex; justify-content:space-between; margin-top:18px; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="practicePrev">← Zurück</button>
+          <button class="btn btn-primary" id="practiceNext">Weiter →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXAM -->
+    <section id="tab-exam" class="tab-panel">
+      <div class="card" id="examSetup">
+        <h2>Prüfungssimulation starten</h2>
+        <p class="muted" style="margin:6px 0 14px;">Wähle den Simulationsmodus. Während der Prüfung gibt es kein sofortiges Feedback – die Auswertung erfolgt nach der Abgabe.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startExam('standard')">Standard-Prüfung (32 Fragen · 60 Min.)</button>
+          <button class="btn" onclick="startExam('scenario')">Szenario-Intensiv (18 Fragen · 35 Min.)</button>
+        </div>
+      </div>
+
+      <div class="card" id="examActive" style="display:none;">
+        <div class="exam-header">
+          <div>
+            <strong id="examModeTitle">Standard-Prüfung</strong>
+            <div class="muted" id="examProgressText">Frage 1 / 32</div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="timer" id="examTimer">60:00</div>
+            <button class="btn btn-danger btn-sm" onclick="finishExam()">Abgeben & Auswerten</button>
+          </div>
+        </div>
+
+        <div id="examQuestionBox"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="examPrev">← Zurück</button>
+            <button class="btn" id="examFlagBtn">⚑ Markieren</button>
+            <button class="btn btn-primary" id="examNext">Weiter →</button>
+          </div>
+        </div>
+
+        <div class="nav-grid" id="examNavGrid"></div>
+      </div>
+
+      <div class="card" id="examResult" style="display:none;"></div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-panel">
+      <div class="card">
+        <div class="controls-bar">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <select id="fcModuleFilter">
+              <option value="all">Alle Module</option>
+            </select>
+            <label style="font-size:0.88rem; display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="fcOnlyUnlearned"> Nur noch nicht gelernte
+            </label>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="muted" id="fcCounter">Karte 1 / 46</span>
+            <button class="btn btn-sm" id="fcShuffle">Mischen</button>
+          </div>
+        </div>
+
+        <div class="flashcard-stage">
+          <div class="flashcard" id="flashcardEl" onclick="flipCard()">
+            <div class="fc-face fc-front">
+              <span class="pill" id="fcModBadge">Modul</span>
+              <div class="fc-title" id="fcFrontText">Begriff</div>
+              <div class="muted">Klicken zum Umdrehen</div>
+            </div>
+            <div class="fc-face fc-back">
+              <span class="pill pill-ok">Antwort</span>
+              <div id="fcBackText" style="font-size:1rem; margin-top:8px;"></div>
+              <div class="fc-hint" id="fcHintText"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="fcPrev">← Zurück</button>
+          <button class="btn btn-danger" id="fcMarkReview">Wiederholen</button>
+          <button class="btn btn-success" id="fcMarkKnown">✓ Gewusst</button>
+          <button class="btn" id="fcNext">Weiter →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MODULES = [
+      "1. Rechtliche Grundlagen (MDR/IVDR)",
+      "2. QM & Dokumentenmanagement (ISO 13485)",
+      "3. Risikomanagement (ISO 14971)",
+      "4. Softwarelebenszyklus (IEC 62304)",
+      "5. Gebrauchstauglichkeit (IEC 62366-1)",
+      "6. Med. Informatik & IT-Sicherheit"
+    ];
+
+    const SUMMARY_DATA = [
+      {
+        module: MODULES[0],
+        points: [
+          "<strong>EU-Verordnung vs. Richtlinie:</strong> Die MDR (2017/745) und IVDR (2017/746) haben <em>Durchgriffswirkung</em> – sie gelten unmittelbar in jedem EU-Mitgliedstaat ohne nationale Umsetzung.",
+          "<strong>Harmonisierte Normen:</strong> Anwendung ist grundsätzlich freiwillig, löst aber die <em>Konformitätsvermutung</em> für die grundlegenden Sicherheits- und Leistungsanforderungen (Anhang I) aus.",
+          "<strong>Wirtschaftsakteure & PRRC:</strong> Hersteller, Bevollmächtigter, Importeur und Händler haben klar definierte Pflichten; Art. 15 fordert eine für die Einhaltung der Regulierungsvorschriften verantwortliche Person (PRRC).",
+          "<strong>Klassifizierung (Regel 11):</strong> Alleinstehende Software zur Entscheidungsunterstützung in Diagnostik/Therapie ist mindestens Klasse IIa (bei schwerwiegender Verschlechterung/OP IIb, bei Tod/irreversibel III).",
+          "<strong>UDI-System:</strong> <em>UDI-DI</em> identifiziert das Produktmodell (Änderung bei Zweckbestimmung/Algorithmus); <em>UDI-PI</em> kennzeichnet den Build/Release (Patches, Bugfixes).",
+          "<strong>Schweiz (MepV/Swissmedic):</strong> Eigenständige Verordnung mit enger Anlehnung an die EU-MDR; Überwachung durch Swissmedic."
+        ]
+      },
+      {
+        module: MODULES[1],
+        points: [
+          "<strong>Prozessorientierter Ansatz (ISO 13485):</strong> Führungsprozesse, Kernprozesse (Produktrealisierung) und unterstützende Prozesse greifen ineinander (Kapitel 4–8).",
+          "<strong>Dokumentationspyramide:</strong> QM-Handbuch (QMH) → Dokumentierte Verfahren (SOPs) → Arbeitsanweisungen, Checklisten & Formulare.",
+          "<strong>Vorgabedokument vs. Aufzeichnung:</strong> Vorgabedokumente beschreiben, <em>wie</em> gearbeitet wird (versioniert, gelenkt). Aufzeichnungen belegen <em>was</em> getan wurde (z. B. Testprotokolle, unveränderlich, auffindbar).",
+          "<strong>Software als Werkzeug/Messmittel:</strong> Testautomatisierung, CI/CD-Tools oder Metrik-Software müssen vor dem Einsatz für ihren Zweck validiert werden.",
+          "<strong>Internes Audit vs. Managementbewertung:</strong> Audit prüft die Umsetzung im Alltag; Managementbewertung (Geschäftsführung) bewertet Wirksamkeit und legt Ziele fest."
+        ]
+      },
+      {
+        module: MODULES[2],
+        points: [
+          "<strong>Begriffskette (ISO 14971:2019):</strong> Ursache/Fehler → <em>Gefährdung</em> (potenzielle Schadensquelle) → <em>Gefährdungssituation</em> → <em>Schaden</em>. Risiko = Kombination aus Schweregrad und Wahrscheinlichkeit (P1 × P2).",
+          "<strong>Risikoakzeptanz:</strong> Ökonomische Gründe allein rechtfertigen keinen Verzicht auf Risikominderung; Risiken müssen so weit wie möglich gesenkt und gegen den klinischen Nutzen abgewogen werden.",
+          "<strong>Rangfolge der Risikobeherrschung:</strong> (1) Inhärent sicheres Design → (2) Schutzmaßnahmen → (3) Information über Restrisiken (reine Hinweise in der Gebrauchsanweisung reichen nicht als primäre Maßnahme).",
+          "<strong>Analyseverfahren:</strong> PHA (früh, Checklisten), FTA (top-down mit UND/ODER-Gattern), FMEA (bottom-up, monokausal). In der Praxis idealerweise kombinieren.",
+          "<strong>Nachgelagerte Phase (PMS):</strong> Rückmeldungen, Reklamationen, Behördenmeldungen und Stand der Technik müssen kontinuierlich überwacht werden."
+        ]
+      },
+      {
+        module: MODULES[3],
+        points: [
+          "<strong>Sicherheitsklassen (IEC 62304):</strong> Klasse A (kein Schaden), Klasse B (nicht schwerer Schaden), Klasse C (Tod oder schwerer Schaden). Reduktion der Klasse nur durch Maßnahmen <em>außerhalb</em> der Software.",
+          "<strong>Prozessgebiete:</strong> Entwicklung, Wartung, Risikomanagement, Konfigurationsmanagement (CM) und Problemlösung.",
+          "<strong>SOUP (Software of Unknown Provenance):</strong> Fremdbibliotheken/Betriebssysteme ohne eigene Entwicklungskontrolle – Anforderungen, bekannte Fehler und Risiken müssen dokumentiert werden.",
+          "<strong>Verifikation vs. Validierung:</strong> Verifikation = „Haben wir das Produkt richtig gebaut?“ (gegen Spezifikation). Validierung = „Haben wir das richtige Produkt gebaut?“ (für Zweckbestimmung/Kunde).",
+          "<strong>Traceability:</strong> Durchgängige Rückverfolgbarkeit zwischen Anforderungen, Architektur, Risikokontrollmaßnahmen, Code/Einheiten und Tests."
+        ]
+      },
+      {
+        module: MODULES[4],
+        points: [
+          "<strong>Gebrauchstauglichkeit (IEC 62366-1):</strong> Fokus auf sicherheitsrelevante Nutzungsschnittstellen, Benutzergruppen, Nutzungskontext und vorhersehbare Benutzungsfehler.",
+          "<strong>Nutzungsspezifikation (Use Specification):</strong> Beschreibt medizinische Indikation, Patientengruppe, Benutzergruppe und Anwendungsumgebung.",
+          "<strong>Formative vs. summative Evaluation:</strong> <em>Formativ</em> = entwicklungsbegleitendes Testen zur Verbesserung (z. B. Prototypen). <em>Summativ</em> = abschließender Validierungsnachweis mit repräsentativen Nutzern unter realistischen Bedingungen.",
+          "<strong>Gebrauchstauglichkeitsakte:</strong> Dokumentiert den Prozess, Gefahren durch Nutzung, Spezifikationen, Evaluationsprotokolle und Ergebnisse."
+        ]
+      },
+      {
+        module: MODULES[5],
+        points: [
+          "<strong>Interoperabilität:</strong> Technisch (Transport), syntaktisch (Format/Nachricht), semantisch (gemeinsame Bedeutung/Terminologie) und organisatorisch (Prozesse).",
+          "<strong>Standards:</strong> <em>HL7 FHIR</em> (moderne REST/JSON-Ressourcen), <em>DICOM</em> (medizinische Bilddaten inkl. Metadaten), <em>ICD-10</em> (Diagnosen), <em>SNOMED CT</em> (klinische Terminologie), <em>LOINC</em> (Laborcodes).",
+          "<strong>IT-Sicherheit – CIA-Triade:</strong> Confidentiality (Vertraulichkeit), Integrity (Integrität), Availability (Verfügbarkeit).",
+          "<strong>STRIDE & SBOM:</strong> STRIDE zur Bedrohungsmodellierung (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege). <em>SBOM</em> (Software Bill of Materials) listet alle Komponenten inkl. SOUP für schnelles Schwachstellen-/Patch-Management."
+        ]
+      }
+    ];
+
+    const QUESTIONS = [
+      // Grundlagen (32)
+      { m:0, level:"Grundlagen", q:"Was bedeutet die sogenannte „Durchgriffswirkung“ der EU-Medizinprodukteverordnung (MDR)?", opts:["Sie gilt erst nach Umsetzung in nationales Recht.","Sie gilt unmittelbar in allen EU-Mitgliedstaaten.","Sie gilt nur für Produkte der Klasse III.","Sie ersetzt alle harmonisierten Normen."], a:1, exp:"EU-Verordnungen gelten im Gegensatz zu Richtlinien unmittelbar und gehen im Konfliktfall nationalem Recht vor (MDR 2017/745)." },
+      { m:0, level:"Grundlagen", q:"Welcher Rechtsstatus gilt für harmonisierte Normen unter der EU-MDR?", opts:["Sie sind stets gesetzlich verpflichtend.","Sie sind freiwillig, erzeugen aber bei Einhaltung eine Konformitätsvermutung.","Sie dürfen nur von Behörden genutzt werden.","Sie ersetzen die Klinische Bewertung vollständig."], a:1, exp:"Nach dem New Approach ist die Anwendung harmonisierter Normen freiwillig, vereinfacht aber den Konformitätsnachweis erheblich." },
+      { m:0, level:"Grundlagen", q:"Welche Regel der EU-MDR (Anhang VIII) befasst sich speziell mit der Klassifizierung alleinstehender Software?", opts:["Regel 1","Regel 5","Regel 11","Regel 21"], a:2, exp:"Regel 11 im Anhang VIII der MDR regelt die Klassifizierung von Software zur Diagnose, Therapie oder Überwachung." },
+      { m:0, level:"Grundlagen", q:"Woraus setzt sich die UDI (Unique Device Identification) zusammen?", opts:["CE-Zeichen und Seriennummer","UDI-DI und UDI-PI","ISO-Nummer und Chargennummer","PRRC-ID und Build-Datum"], a:1, exp:"Die UDI besteht aus dem Device Identifier (UDI-DI, Modell) und dem Production Identifier (UDI-PI, z. B. Build/Release)." },
+      { m:0, level:"Grundlagen", q:"Welche Aufgabe hat die Person gemäß Artikel 15 MDR (PRRC)?", opts:["Ausschließlich die Software zu programmieren.","Die Einhaltung der Regulierungsvorschriften im Unternehmen sicherzustellen.","Benannte Stellen zu akkreditieren.","Patienten direkt zu therapieren."], a:1, exp:"Die PRRC überwacht u. a. Produktprüfung vor Freigabe, Technische Dokumentation, PMS und Berichtspflichten." },
+      { m:0, level:"Grundlagen", q:"Welche Behörde ist in der Schweiz für die Marktüberwachung von Medizinprodukten zuständig?", opts:["BfArM","FDA","Swissmedic","EMA"], a:2, exp:"In der Schweiz überwacht Swissmedic die Einhaltung der Medizinprodukteverordnung (MepV)." },
+      { m:1, level:"Grundlagen", q:"Welche drei Ebenen bilden typischerweise die Dokumentationspyramide nach ISO 13485?", opts:["Code, Tests, Logs","QM-Handbuch, Verfahrensanweisungen (SOPs), Arbeitsanweisungen/Formulare","MDR, MPDG, MepV","Lastenheft, Pflichtenheft, Git-Log"], a:1, exp:"Oben steht das QMH, darunter die dokumentierten Verfahren (SOPs) und an der Basis spezifische Anweisungen und Nachweise." },
+      { m:1, level:"Grundlagen", q:"Was unterscheidet eine Aufzeichnung (Record) von einem Vorgabedokument?", opts:["Aufzeichnungen werden täglich neu versioniert.","Aufzeichnungen dienen als Nachweis erbrachter Ergebnisse und werden nicht nachträglich verändert.","Vorgabedokumente müssen nicht freigegeben werden.","Aufzeichnungen enthalten nur Programmcode."], a:1, exp:"Testprotokolle oder Auditberichte sind Aufzeichnungen; SOPs und Arbeitsanweisungen sind Vorgabedokumente (ISO 13485)." },
+      { m:1, level:"Grundlagen", q:"Wozu dient ein internes Audit nach ISO 13485?", opts:["Zur Bewertung der Gehaltsstruktur.","Zur Überprüfung, ob das QM-System normen- und vorgabenkonform umgesetzt wird.","Zur direkten Vergabe des CE-Zeichens.","Zur Ersetzung von Unit-Tests."], a:1, exp:"Interne Audits prüfen die gelebte Praxis gegen das QM-Handbuch und die ISO 13485; Ergebnisse fließen in die Managementbewertung ein." },
+      { m:1, level:"Grundlagen", q:"Wie unterscheidet sich die ISO 13485 von der ISO 9001 im Bereich Verbesserung?", opts:["ISO 13485 fordert keine Korrekturmaßnahmen.","ISO 13485 fokussiert auf die Aufrechterhaltung der Eignung und Wirksamkeit (Sicherheit), nicht primär auf ständige Steigerung der Kundenzufriedenheit.","ISO 9001 kennt keine Audits.","ISO 13485 ist nur für Hardware gültig."], a:1, exp:"Regulatorische Anforderungen im Medizinbereich zielen vor allem auf Patientensicherheit und Risikominimierung ab." },
+      { m:1, level:"Grundlagen", q:"Was gilt für Software-Werkzeuge, die in einem ISO-13485-Prozess zur Qualitätssicherung genutzt werden?", opts:["Sie müssen nur bei Open Source geprüft werden.","Sie gelten als Prozessmittel und müssen vor dem Einsatz für ihren Zweck validiert werden.","Sie dürfen keine Versionsnummer haben.","Sie sind von jeder Dokumentation befreit."], a:1, exp:"Automatisierte Test- oder Metrik-Tools müssen vor dem ersten Einsatz geeignet und nachweislich validiert sein." },
+      { m:2, level:"Grundlagen", q:"Wie definiert die ISO 14971 den Begriff „Risiko“?", opts:["Alle Kosten eines Projekts.","Kombination aus Wahrscheinlichkeit des Auftretens eines Schadens und Schweregrad dieses Schadens.","Anzahl der offenen Jira-Tickets.","Nur die Wahrscheinlichkeit eines Softwarefehlers."], a:1, exp:"Risiko = Kombination aus Eintrittswahrscheinlichkeit (P1 × P2) und Schweregrad des möglichen Schadens." },
+      { m:2, level:"Grundlagen", q:"Was ist eine „Gefährdung“ (Hazard) im Sinne der ISO 14971?", opts:["Eine potenzielle Schadensquelle.","Der bereits eingetretene Schaden.","Ein fehlender Kommentar im Code.","Eine verspätete Lieferung."], a:0, exp:"Erst wenn Personen einer Gefährdung ausgesetzt sind, entsteht eine Gefährdungssituation." },
+      { m:2, level:"Grundlagen", q:"Welche Reihenfolge gilt bei der Risikobeherrschung?", opts:["1. Hinweis, 2. Schutzmaßnahme, 3. Design","1. Inhärent sicheres Design, 2. Schutzmaßnahmen, 3. Information über Restrisiken","1. Schutzmaßnahme, 2. Hinweis, 3. Design","Alle drei sind beliebig austauschbar."], a:1, exp:"Reihenfolge nach Anhang I MDR und ISO 14971: erst Design, dann Schutzmaßnahmen, zuletzt Benutzerinformation." },
+      { m:2, level:"Grundlagen", q:"Welches Risikoanalyseverfahren arbeitet deduktiv „top-down“ mit logischen UND/ODER-Verknüpfungen?", opts:["FMEA","PHA","FTA (Fehlerbaumanalyse)","Scrum-Retrospektive"], a:2, exp:"Die Fault Tree Analysis (FTA) startet bei einem Top-Ereignis (Gefährdung) und sucht deduktiv die Ursachen." },
+      { m:2, level:"Grundlagen", q:"Welches Verfahren arbeitet induktiv „bottom-up“, ausgehend von einzelnen Komponenten oder Fehlern?", opts:["FTA","FMEA","PHA","Usability-Test"], a:1, exp:"Die FMEA (Fehlermöglichkeits- und -einflussanalyse) verfolgt Fehlerwirkungen ausgehend von der Komponente bis zum System." },
+      { m:2, level:"Grundlagen", q:"Dürfen wirtschaftliche Gründe allein dazu führen, auf eine notwendige Risikominimierung zu verzichten?", opts:["Ja, ab 10.000 € Kosten.","Ja, in der Klasse I.","Nein, ökonomische Erwägungen allein reichen nicht aus.","Nur mit Zustimmung des Vertriebs."], a:2, exp:"Seit ISO 14971:2012 (Anhang ZA) müssen Risiken so weit wie möglich reduziert werden, unabhängig von reinen Kostenargumenten." },
+      { m:3, level:"Grundlagen", q:"Welche drei Sicherheitsklassen definiert die IEC 62304?", opts:["I, II, III","A, B, C","Low, Medium, High","1, 2, 3"], a:1, exp:"Klasse A (kein Schaden), Klasse B (nicht schwerer Schaden), Klasse C (Tod oder schwerer Schaden)." },
+      { m:3, level:"Grundlagen", q:"Wofür steht die Abkürzung SOUP in der IEC 62304?", opts:["System of Unified Protocols","Software of Unknown Provenance","Standard Operating Usability Process","Secure Open Update Pipeline"], a:1, exp:"SOUP bezeichnet Software unbekannter Herkunft (z. B. Drittbibliotheken, OS), deren Entwicklungsprozess der Hersteller nicht kontrolliert." },
+      { m:3, level:"Grundlagen", q:"Wodurch darf die Sicherheitsklasse eines Softwaresystems nach IEC 62304 reduziert werden?", opts:["Durch einen Hinweis in der Bedienungsanleitung.","Durch Risikokontrollmaßnahmen außerhalb der Software (z. B. Hardware-Watchdog).","Durch höhere Testabdeckung allein.","Durch Umbenennung des Moduls."], a:1, exp:"Eine Herabstufung erfordert wirksame, unabhängige Maßnahmen außerhalb der Software." },
+      { m:3, level:"Grundlagen", q:"Was beschreibt die Verifikation im Softwareentwicklungsprozess?", opts:["Ob das Produkt die Kundenbedürfnisse in der Praxis erfüllt.","Ob das Ergebnis die definierten Anforderungen/Spezifikationen erfüllt.","Ob der Preis marktgerecht ist.","Ob die Marketing-Website online ist."], a:1, exp:"Verifikation = „Haben wir das Produkt richtig gebaut?“ (Soll-Ist-Abgleich gegen Anforderungen)." },
+      { m:3, level:"Grundlagen", q:"Was ist explizit NICHT im Anwendungsbereich der IEC 62304 enthalten?", opts:["Software-Konfigurationsmanagement","Software-Wartung","Validierung und abschließende Freigabe des gesamten Medizinproduktes","Software-Problemlösung"], a:2, exp:"Die Gesamtprodukt-Validierung liegt außerhalb der IEC 62304 (z. B. in ISO 13485 / MDR)." },
+      { m:3, level:"Grundlagen", q:"Was versteht man unter Traceability (Rückverfolgbarkeit)?", opts:["Tracking von Website-Besuchern.","Durchgängige Verknüpfung von Anforderungen, Risikoanalyse, Architektur, Code und Tests.","Verschlüsselung von Datenbanken.","Automatisches Ausloggen von Nutzern."], a:1, exp:"Traceability weist nach, dass jede Anforderung und Risikomaßnahme umgesetzt und getestet wurde." },
+      { m:4, level:"Grundlagen", q:"Worauf konzentriert sich die IEC 62366-1 bei der Gebrauchstauglichkeit?", opts:["Auf modernes Farbdesign und Animationen.","Auf sicherheitsrelevante Aspekte der Benutzungsschnittstelle und Vermeidung von Benutzungsfehlern.","Auf möglichst viele Funktionen pro Bildschirm.","Auf die Datenbank-Performance."], a:1, exp:"IEC 62366-1 ist eng mit der ISO 14971 verknüpft und adressiert primär Sicherheit bei bestimmungsgemäßem Gebrauch." },
+      { m:4, level:"Grundlagen", q:"Was ist der Zweck einer formativen Evaluation?", opts:["Abschließender Validierungsnachweis für die Zulassung.","Entwicklungsbegleitende Prüfung (z. B. mit Prototypen), um Schwächen früh zu erkennen und zu verbessern.","Verwaltung von Software-Lizenzen.","Dokumentation von Server-Ausfällen."], a:1, exp:"Formative Evaluation = lernen und verbessern während der Entwicklung." },
+      { m:4, level:"Grundlagen", q:"Was beschreibt eine summative Evaluation nach IEC 62366-1?", opts:["Ein lockeres Brainstorming.","Die abschließende Validierung der Gebrauchstauglichkeit mit repräsentativen Anwendern unter realistischen Bedingungen.","Die Code-Review durch Entwickler.","Die Kostenkalkulation."], a:1, exp:"Die summative Evaluation belegt, dass das fertige Produkt sicher bedient werden kann." },
+      { m:4, level:"Grundlagen", q:"Was gehört in die Gebrauchstauglichkeitsakte (Usability Engineering File)?", opts:["Nur der Quellcode des Frontends.","Nutzungsspezifikation, identifizierte Gefährdungen, Spezifikation der Schnittstelle sowie Evaluationsberichte.","Gehaltslisten der Tester.","Server-Rechnungen."], a:1, exp:"Sie dokumentiert den gesamten gebrauchstauglichkeitsorientierten Entwicklungsprozess." },
+      { m:5, level:"Grundlagen", q:"Wofür wird der Standard HL7 FHIR primär eingesetzt?", opts:["Zum Austausch medizinischer Bilddaten.","Zum modernen Austausch strukturierter Gesundheitsdaten über RESTful-APIs und JSON/XML.","Zur Verschlüsselung von Festplatten.","Zur Kodierung von Todesursachen."], a:1, exp:"FHIR (Fast Healthcare Interoperability Resources) ist der moderne Interoperabilitätsstandard für klinische Ressourcen." },
+      { m:5, level:"Grundlagen", q:"Welcher Standard ist weltweit etabliert für die Speicherung und Übertragung medizinischer Bilddaten (CT, MRT)?", opts:["LOINC","DICOM","ICD-10","STRIDE"], a:1, exp:"DICOM umfasst Dateiformat (inkl. Metadaten) und Netzwerkprotokoll für medizinische Bildgebung." },
+      { m:5, level:"Grundlagen", q:"Wofür steht die CIA-Triade in der IT-Sicherheit?", opts:["Code, Integration, Audit","Confidentiality (Vertraulichkeit), Integrity (Integrität), Availability (Verfügbarkeit)","Client, Interface, API","Cloud, Identity, Access"], a:1, exp:"Die drei klassischen Schutzziele der Informationssicherheit." },
+      { m:5, level:"Grundlagen", q:"Welches Schutzziel ist verletzt, wenn ein Angreifer Messwerte auf dem Übertragungsweg unbemerkt verändert?", opts:["Verfügbarkeit","Integrität","Benutzerfreundlichkeit","Interoperabilität"], a:1, exp:"Integrität bedeutet Schutz vor unbefugter oder unbemerkter Manipulation von Daten." },
+      { m:5, level:"Grundlagen", q:"Was ist eine SBOM (Software Bill of Materials)?", opts:["Eine Rechnung für Software-Lizenzen.","Ein vollständiges Bestandsverzeichnis aller Softwarekomponenten inkl. Open-Source-/SOUP-Bibliotheken und Versionen.","Ein Benutzerhandbuch.","Ein Prüfprotokoll für Hardware."], a:1, exp:"Eine SBOM ermöglicht schnelles Reagieren auf neu entdeckte Sicherheitslücken (CVEs) in Drittkomponenten." },
+
+      // Szenario (18)
+      { m:0, level:"Szenario", q:"[Szenario] Ein Startup entwickelt eine App, die Hautfotos analysiert und dem Arzt einen Malignitäts-Score als Diagnosehilfe liefert. Wie ist die Software nach MDR Regel 11 wahrscheinlich mindestens einzustufen?", opts:["Kein Medizinprodukt","Klasse I","Klasse IIa (oder höher, z. B. IIb/III je nach Schwere der Auswirkung)","Klasse Ir"], a:2, exp:"Software für diagnostische/therapeutische Entscheidungen fällt nach Regel 11 mindestens in Klasse IIa; bei Risiko schwerwiegender Folgen in IIb oder III." },
+      { m:0, level:"Szenario", q:"[Szenario] Ein Hersteller bringt ein reines Sicherheits-Patch (Build 2.4.1 → 2.4.2) ohne Funktions- oder Zweckbestimmungsänderung heraus. Was ändert sich bei der UDI?", opts:["Weder UDI-DI noch UDI-PI.","Nur die UDI-PI (Product Identifier).","Eine komplett neue UDI-DI muss beantragt werden.","Das Produkt benötigt eine neue CE-Kennnummer."], a:1, exp:"Bugfixes und Sicherheitspatches betreffen in der Regel den Build/Release und ändern nur die UDI-PI." },
+      { m:0, level:"Szenario", q:"[Szenario] Ein US-amerikanischer Hersteller möchte seine Software in der EU vermarkten. Welche Rolle ist nach MDR zwingend erforderlich?", opts:["Kein zusätzlicher Akteur.","Ein in der EU niedergelassener Bevollmächtigter (Authorised Representative).","Ein Schweizer Notar.","Ein eigenes Krankenhaus in der EU."], a:1, exp:"Hersteller außerhalb der EU benötigen für die Vermarktung im Unionsmarkt einen EU-Bevollmächtigten." },
+      { m:1, level:"Szenario", q:"[Szenario] Im Audit fragt der Auditor nach dem Nachweis, dass ein bestimmter Release-Test vor 6 Monaten tatsächlich durchgeführt wurde. Was erwartet er?", opts:["Die aktuelle Test-SOP (Vorgabedokument).","Das ausgefüllte, signierte Testprotokoll (Aufzeichnung).","Eine mündliche Zusicherung des Projektleiters.","Das leere Testformular."], a:1, exp:"Aufzeichnungen sind unveränderliche Nachweise durchgeführter Aktivitäten." },
+      { m:1, level:"Szenario", q:"[Szenario] Ein Entwicklungsteam führt eine neue Version seines Unit-Test-Frameworks ein. Was verlangt die ISO 13485?", opts:["Nichts, da es kein Produktbestandteil ist.","Eine Bewertung/Validierung des Werkzeugs vor dem produktiven Einsatz.","Die Entfernung aller alten Tests.","Eine Neuzertifizierung der gesamten Firma durch Swissmedic."], a:1, exp:"Als qualitätsrelevantes Prozesswerkzeug muss eine neue Tool-Version geeignet und geprüft sein." },
+      { m:1, level:"Szenario", q:"[Szenario] Der QMB möchte ein internes Audit seiner eigenen Arbeit in der Dokumentenlenkung durchführen. Ist das zulässig?", opts:["Ja, weil er sich am besten auskennt.","Nein, ein Auditor darf seine eigene Arbeit nicht auditieren (Unabhängigkeit).","Ja, wenn die Geschäftsleitung Urlaub hat.","Nur in Klasse I."], a:1, exp:"ISO 13485 fordert Objektivität und Unabhängigkeit bei internen Audits." },
+      { m:2, level:"Szenario", q:"[Szenario] Eine Infusionspumpe könnte durch einen Softwarefehler eine Überdosis abgeben. Der Entwickler schlägt vor, in die Gebrauchsanweisung „Bitte Dosis prüfen“ zu schreiben. Reicht das?", opts:["Ja, das erfüllt die Norm vollständig.","Nein, da zuerst inhärentes Design und technische Schutzmaßnahmen geprüft werden müssen.","Ja, wenn der Text fett gedruckt ist.","Nur in den USA nicht."], a:1, exp:"Reine Hinweise stehen am Ende der Risikobeherrschungshierarchie und ersetzen keine technischen Schutzmaßnahmen." },
+      { m:2, level:"Szenario", q:"[Szenario] Eine Software berechnet ein Medikament korrekt, zeigt den Wert aber auf einem 24-Stunden-Monitor kaum lesbar an, sodass ein Arzt sich verliest. Was liegt im Sinne der ISO 14971 vor?", opts:["Kein Risiko, da die Berechnung stimmt.","Eine durch mangelnde Gebrauchstauglichkeit ausgelöste Gefährdungssituation.","Ein reines Marketingproblem.","Ein unvorhersehbarer Missbrauch."], a:1, exp:"Fehler in der Mensch-Maschine-Schnittstelle führen häufig zu Gefährdungssituationen – deshalb sind ISO 14971 und IEC 62366-1 eng verzahnt." },
+      { m:2, level:"Szenario", q:"[Szenario] Nach der Markteinführung häufen sich Anrufe an der Hotline über identische Anzeige-Verwirrungen. Wie muss der Hersteller reagieren?", opts:["Ignorieren, solange niemand geklagt hat.","Im Rahmen der nachgelagerten Phase (PMS) bewerten, ob die Risikoanalyse angepasst werden muss.","Einfach die Hotline-Nummer abschalten.","Bis zum nächsten Re-Zertifizierungsaudit in 3 Jahren warten."], a:1, exp:"Hotline- und Felddaten sind wichtige Informationsquellen der nachgelagerten Phase nach ISO 14971." },
+      { m:3, level:"Szenario", q:"[Szenario] Eine Softwarekomponente der Klasse C soll auf Klasse B herabgestuft werden. Ein Kollege baut dazu eine Plausibilitätsprüfung direkt in dieselbe Software ein. Ist die Reduktion zulässig?", opts:["Ja, doppelte Softwareprüfung reicht immer.","Nein, zur Klassenreduktion nach IEC 62304 muss die Maßnahme außerhalb der Software liegen.","Ja, wenn sie in einer anderen Datei steht.","Nur bei agiler Entwicklung."], a:1, exp:"Eine Software-Klasse wird nur durch unabhängige Maßnahmen außerhalb der Software (z. B. Hardware-Abschaltung) reduziert." },
+      { m:3, level:"Szenario", q:"[Szenario] Ein Team bindet eine Open-Source-Bibliothek zum PDF-Export ein, die im Sicherheitskritischen Pfad liegt. Wie geht es IEC-62304-konform vor?", opts:["Ohne Dokumentation nutzen, da Open Source kostenlos ist.","Als SOUP erfassen, Anforderungen/Version dokumentieren, bekannte Fehler prüfen und Risiken bewerten.","Den Code umbenennen, damit er nicht auffällt.","Nur im Marketing-Material erwähnen."], a:1, exp:"Drittbibliotheken sind SOUP und unterliegen Konfigurations-, Risiko- und Anforderungsmanagement." },
+      { m:3, level:"Szenario", q:"[Szenario] Kurz vor Release wird ein „kleiner Bugfix“ in einer Klasse-B-Funktion gemacht. Was ist zwingend notwendig?", opts:["Nichts, wenn es nur eine Zeile war.","Auswirkungsanalyse, ggf. Anpassung von Risiko-/Testdokumenten, erneute Verifikation/Regressionstest.","Nur das Build-Datum ändern.","Den Fix unkommentiert in `main` pushen."], a:1, exp:"Änderungsmanagement und Regressionstests verhindern unbemerkte Seiteneffekte (IEC 62304)." },
+      { m:4, level:"Szenario", q:"[Szenario] Ein Prototyp einer OP-Planungssoftware wird von zwei internen Entwicklern angeklickt und für „gut befunden“. Reicht das als summative Evaluation?", opts:["Ja, Entwickler kennen das Produkt am besten.","Nein, summative Evaluation erfordert repräsentative Endanwender (z. B. Ärzte/Pflege) unter realistischen Bedingungen.","Ja, wenn ein Protokoll geschrieben wird.","Nur bei Web-Apps."], a:1, exp:"Repräsentative Nutzer und realistischer Nutzungskontext sind Pflicht für eine aussagekräftige summative Evaluation." },
+      { m:4, level:"Szenario", q:"[Szenario] Während eines Usability-Tests brechen 4 von 10 Pflegekräften eine sicherheitskritische Dosis-Eingabe wegen eines unklaren Symbols ab. Was ist die richtige Konsequenz?", opts:["Das Symbol lassen und eine Schulung anbieten.","Die Ursache analysieren, das UI anpassen und erneut evaluieren.","Die 4 Testpersonen aus dem Bericht streichen.","Das Produkt trotzdem sofort freigeben."], a:1, exp:"Design-Anpassung (inhärente Verbesserung) hat Vorrang vor Workarounds/Schulungen." },
+      { m:5, level:"Szenario", q:"[Szenario] Eine Klinik-Software überträgt einen Laborwert technisch fehlerfrei und verschlüsselt, ordnet ihn aber dem falschen Patienten zu. Auf welcher Ebene liegt das Problem?", opts:["Physische Ebene","Transport-Ebene","Semantische bzw. Kontext-Ebene (Software-/Zuordnungsfehler)","Stromversorgung"], a:2, exp:"Daten können technisch korrekt übertragen werden, aber im falschen klinischen Kontext schwere Risiken auslösen." },
+      { m:5, level:"Szenario", q:"[Szenario] In einer genutzten Open-Source-Bibliothek wird eine kritische Sicherheitslücke (CVE) gemeldet. Welches Artefakt hilft dem Hersteller am schnellsten herauszufinden, welche Produktversionen betroffen sind?", opts:["Das QM-Handbuch","Die SBOM (Software Bill of Materials)","Das Usability-Protokoll","Die CE-Konformitätserklärung"], a:1, exp:"Die SBOM liefert sofortigen Überblick über alle enthaltenen Drittkomponenten und deren exakte Versionen." },
+      { m:5, level:"Szenario", q:"[Szenario] Ein Arzt teilt sich in der Notaufnahme einen Login mit zwei Kollegen, um Zeit zu sparen. Welches IT-Sicherheitsprinzip wird primär verletzt?", opts:["Zurechenbarkeit / Authentifizierung & Autorisierung (Audit-Log verliert Aussagekraft)","DICOM-Kompatibilität","Interoperabilität","Verfügbarkeit"], a:0, exp:"Gemeinsame Accounts verhindern eindeutige Nachvollziehbarkeit (Non-Repudiation/Audit-Log) im Schadensfall." },
+      { m:5, level:"Szenario", q:"[Szenario] Ein Hersteller nutzt zur Bedrohungsanalyse das STRIDE-Modell. Welcher Begriff steht darin für das Leugnen durchgeführter Aktionen?", opts:["Spoofing","Tampering","Repudiation","Elevation of Privilege"], a:2, exp:"Repudiation = Abstreitbarkeit/Leugnen; Gegenmaßnahme sind u. a. manipulationssichere Audit-Logs." }
+    ];
+
+    const FLASHCARDS = [
+      // M0 (8)
+      { m:0, front:"EU-MDR (2017/745)", back:"EU-Medizinprodukteverordnung – löst MDD und AIMDD ab.", hint:"Gilt unmittelbar (Durchgriffswirkung)." },
+      { m:0, front:"Konformitätsvermutung", back:"Bei Einhaltung harmonisierter Normen wird angenommen, dass die grundlegenden Anforderungen erfüllt sind.", hint:"Anwendung ist freiwillig, aber der Standardweg." },
+      { m:0, front:"MDR Regel 11", back:"Klassifizierungsregel für alleinstehende Software zur Diagnose/Therapie/Überwachung.", hint:"Meist mindestens Klasse IIa." },
+      { m:0, front:"UDI-DI vs. UDI-PI", back:"DI = Produktmodell (Zweckbestimmung/Algorithmus); PI = Produktionseinheit/Build (Bugfixes/Patches).", hint:"DI = Device, PI = Production." },
+      { m:0, front:"PRRC (Art. 15 MDR)", back:"Für die Einhaltung der Regulierungsvorschriften verantwortliche Person.", hint:"Überwacht u. a. TD, Freigabe, PMS & Meldungen." },
+      { m:0, front:"Eudamed", back:"Europäische Datenbank für Medizinprodukte (Produkte, UDI, Akteure, Vigilanz, klinische Prüfungen).", hint:"Zentrale Transparenz-Plattform der EU." },
+      { m:0, front:"MepV & Swissmedic", back:"Schweizer Medizinprodukteverordnung (eng an EU-MDR angelehnt) und zuständige Aufsichtsbehörde.", hint:"Wichtig für den Schweizer Markt." },
+      { m:0, front:"FDA 510(k) vs. PMA", back:"510(k) = Substantial Equivalence (meist Klasse II); PMA = klinischer Sicherheitsnachweis (Klasse III).", hint:"US-Marktzulassung durch FDA/CDRH." },
+
+      // M1 (8)
+      { m:1, front:"ISO 13485:2016", back:"Qualitätsmanagementsysteme für Medizinprodukte – Anforderungen für regulatorische Zwecke.", hint:"Zentrale QM-Norm der Medizintechnik." },
+      { m:1, front:"QMH (QM-Handbuch)", back:"Oberste Ebene der Dokumentationspyramide: Anwendungsbereich, Verfahren/Verweise, Prozesswechselwirkungen.", hint:"Freigabe durch die oberste Leitung." },
+      { m:1, front:"Vorgabedokument", back:"Beschreibt, wie gearbeitet werden soll (z. B. SOP, Arbeitsanweisung). Wird versioniert und gelenkt.", hint:"Merksatz: Soll-Zustand." },
+      { m:1, front:"Aufzeichnung (Record)", back:"Belegt durchgeführte Tätigkeiten/Ergebnisse (z. B. Testprotokoll). Unveränderlich, auffindbar, lesbar.", hint:"Merksatz: Ist-Nachweis." },
+      { m:1, front:"Internes Audit", back:"Prüft regelmäßig, ob das definierte QM-System im Arbeitsalltag tatsächlich gelebt wird.", hint:"Auditor darf eigene Arbeit nicht prüfen." },
+      { m:1, front:"Managementbewertung", back:"Regelmäßige Bewertung der Eignung, Wirksamkeit und Ziele des QM-Systems durch die oberste Leitung.", hint:"Input: Auditberichte, Kennzahlen, Feedback." },
+      { m:1, front:"Software als Messmittel", back:"Tools für Unit-Tests, Metriken oder Build-Prozesse müssen vor dem Einsatz für ihren Zweck validiert werden.", hint:"Versionsnummer & Nachweis dokumentieren." },
+      { m:1, front:"CAPA", back:"Corrective and Preventive Actions – Korrektur- und Vorbeugemaßnahmen für tatsächliche bzw. potenzielle Fehler.", hint:"Kernstück der ISO 13485." },
+
+      // M2 (8)
+      { m:2, front:"ISO 14971:2019", back:"Anwendung des Risikomanagements auf Medizinprodukte über den gesamten Lebenszyklus.", hint:"Von allen anderen Normen referenziert." },
+      { m:2, front:"Gefährdung vs. Gefährdungssituation", back:"Gefährdung = potenzielle Schadensquelle; Situation = Umstand, unter dem jemand ihr ausgesetzt ist.", hint:"Kronleuchter-Beispiel!" },
+      { m:2, front:"Risiko-Definition", back:"Kombination aus Wahrscheinlichkeit des Auftretens eines Schadens (P1 × P2) und Schweregrad.", hint:"Keine pauschale reine Multiplikation vorgeschrieben." },
+      { m:2, front:"Rangfolge Risikobeherrschung", back:"1. Inhärent sicheres Design → 2. Schutzmaßnahmen → 3. Information über Restrisiken.", hint:"Reine Hinweise in der Anleitung reichen nicht." },
+      { m:2, front:"PHA", back:"Preliminary Hazard Analysis – frühes, induktives Verfahren (Checklisten, Input-Output).", hint:"Ohne Architekturkenntnis einsetzbar." },
+      { m:2, front:"FTA (Fehlerbaumanalyse)", back:"Deduktives Top-down-Verfahren mit UND/ODER-Verknüpfungen von der Gefährdung zur Ursache.", hint:"Gut für Kombinationen von Fehlern." },
+      { m:2, front:"FMEA", back:"Induktives Bottom-up-Verfahren, das von einem Fehler einer Komponente zur Auswirkung geht.", hint:"Oft tabellarisch und monokausal." },
+      { m:2, front:"Nachgelagerte Phase (PMS)", back:"Systematische Überwachung nach Inverkehrbringen (Hotline, Reklamationen, Behördenmeldungen).", hint:"Erkennt neue Risiken & Stand der Technik." },
+
+      // M3 (8)
+      { m:3, front:"IEC 62304 (+A1:2015)", back:"Medizingeräte-Software – Software-Lebenszyklus-Prozesse.", hint:"Deckt Entwicklung & Wartung ab." },
+      { m:3, front:"Sicherheitsklassen A, B, C", back:"A = kein Schaden; B = nicht schwerer Schaden; C = Tod oder schwerer Schaden möglich.", hint:"Bestimmt Dokumentations- & Testtiefe." },
+      { m:3, front:"Klassenreduktion nach IEC 62304", back:"Nur zulässig durch wirksame Risikokontrollmaßnahmen außerhalb der Software.", hint:"Z. B. Hardware-Watchdog." },
+      { m:3, front:"SOUP", back:"Software of Unknown Provenance – Fremdkomponenten ohne eigene Entwicklungskontrolle.", hint:"Anforderungen, Version & Risiken pflegen." },
+      { m:3, front:"Verifikation vs. Validierung", back:"Verifikation = richtig gebaut (gegen Spezifikation). Validierung = das Richtige gebaut (für Zweckbestimmung).", hint:"Test vs. Eignung im Einsatz." },
+      { m:3, front:"Traceability", back:"Durchgängige Rückverfolgbarkeit: Anforderung ↔ Risiko ↔ Architektur ↔ Code ↔ Test.", hint:"Wichtig für Änderungsanalysen & Audits." },
+      { m:3, front:"Konfigurationsmanagement (CM)", back:"Eindeutige Identifikation, Versionierung und Änderungskontrolle aller Konfigurationselemente.", hint:"Basis für reproduzierbare Builds." },
+      { m:3, front:"Software-Problemlösung", back:"Systematische Erfassung, Analyse, Lösung, Verifikation und Trendanalyse von Fehlern.", hint:"Ticket → Ursachenanalyse → Fix → Test." },
+
+      // M4 (6)
+      { m:4, front:"IEC 62366-1:2015", back:"Anwendung der Gebrauchstauglichkeit (Usability Engineering) auf Medizinprodukte.", hint:"Fokus auf Sicherheit & Benutzungsfehler." },
+      { m:4, front:"Use Specification", back:"Nutzungsspezifikation: Indikation, Patienten, Benutzergruppen, Umgebung und Kernaufgaben.", hint:"Eingangsgröße für ISO 14971." },
+      { m:4, front:"Formative Evaluation", back:"Entwicklungsbegleitende Tests (z. B. mit Prototypen), um Usability-Probleme früh zu finden.", hint:"Lernen & iterieren." },
+      { m:4, front:"Summative Evaluation", back:"Abschließende Validierung mit repräsentativen Nutzern unter realistischen Bedingungen.", hint:"Nachweis für die Zulassung." },
+      { m:4, front:"Benutzungsfehler vs. Missbrauch", back:"Benutzungsfehler = unbeabsichtigtes Fehlverhalten bei normaler Nutzung; Missbrauch = bewusste Fehlverwendung.", hint:"IEC 62366-1 adressiert Benutzungsfehler." },
+      { m:4, front:"Gebrauchstauglichkeitsakte", back:"Sammlung aller Usability-Dokumente (Spezifikation, Gefahren, Interface, Evaluation).", hint:"Darf Verweise enthalten." },
+
+      // M5 (8)
+      { m:5, front:"Interoperabilitätsebenen", back:"Technisch (Transport), syntaktisch (Format), semantisch (Bedeutung), organisatorisch (Prozesse).", hint:"Von Bits bis zum Klinik-Workflow." },
+      { m:5, front:"HL7 FHIR", back:"Fast Healthcare Interoperability Resources – moderner REST/JSON-Standard für Gesundheitsdaten.", hint:"Standard für moderne APIs & Apps." },
+      { m:5, front:"DICOM", back:"Standard für medizinische Bilddaten (CT/MRT) inklusive Patienten-/Aufnahme-Metadaten.", hint:"Dateiformat + Netzwerkprotokoll." },
+      { m:5, front:"ICD-10 / SNOMED CT / LOINC", back:"ICD-10 = Diagnosen; SNOMED CT = klinische Begriffe; LOINC = Labor- & Beobachtungscodes.", hint:"Semantische Ordnungssysteme." },
+      { m:5, front:"CIA-Triade", back:"Confidentiality (Vertraulichkeit), Integrity (Integrität), Availability (Verfügbarkeit).", hint:"Grundpfeiler der IT-Sicherheit." },
+      { m:5, front:"STRIDE-Modell", back:"Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege.", hint:"Systematische Bedrohungsmodellierung." },
+      { m:5, front:"SBOM", back:"Software Bill of Materials – vollständige Liste aller Komponenten inkl. SOUP und Versionen.", hint:"Unverzichtbar fürs Schwachstellen-Tracking." },
+      { m:5, front:"Audit-Log", back:"Manipulationssichere Protokollierung sicherheitsrelevanter Aktionen (wer, was, wann).", hint:"Gegen Repudiation (Abstreitbarkeit)." }
+    ];
+
+    const STORAGE_KEY = "cpms_fl_state_v3";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      practiceAnswers: {},
+      fcStatus: {},
+      lastExam: null
+    };
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    // Tabs
+    function switchTab(id) {
+      document.querySelectorAll("#mainTabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + id));
+      if (id === "overview") renderOverview();
+      if (id === "practice") renderPractice();
+      if (id === "flashcards") renderFlashcard();
+    }
+    document.querySelectorAll("#mainTabs button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // Populate filters
+    const practiceModSel = document.getElementById("practiceModuleFilter");
+    const fcModSel = document.getElementById("fcModuleFilter");
+    MODULES.forEach((m, i) => {
+      practiceModSel.add(new Option(m, i));
+      fcModSel.add(new Option(m, i));
+    });
+
+    // Overview
+    function renderOverview() {
+      const doneKeys = Object.keys(state.practiceAnswers);
+      const correctCount = doneKeys.filter(k => state.practiceAnswers[k] === QUESTIONS[k].a).length;
+      document.getElementById("statPracticeDone").textContent = `${doneKeys.length} / ${QUESTIONS.length}`;
+      document.getElementById("statPracticeAcc").textContent = doneKeys.length ? `Genauigkeit: ${Math.round((correctCount / doneKeys.length) * 100)} %` : "Genauigkeit: –";
+
+      const knownCount = Object.values(state.fcStatus).filter(v => v === "known").length;
+      document.getElementById("statCardsDone").textContent = `${knownCount} / ${FLASHCARDS.length}`;
+      document.getElementById("statCardsBar").style.width = `${Math.round((knownCount / FLASHCARDS.length) * 100)}%`;
+
+      if (state.lastExam) {
+        document.getElementById("statLastExam").textContent = `${state.lastExam.pct} %`;
+        document.getElementById("statLastExamSub").textContent = `${state.lastExam.score}/${state.lastExam.total} Punkte · ${state.lastExam.passed ? "Bestanden" : "Nicht bestanden"}`;
+      } else {
+        document.getElementById("statLastExam").textContent = "–";
+        document.getElementById("statLastExamSub").textContent = "Noch keine Simulation absolviert";
+      }
+
+      const barsWrap = document.getElementById("overviewModuleBars");
+      barsWrap.innerHTML = MODULES.map((m, idx) => {
+        const cards = FLASHCARDS.map((c, ci) => ({...c, ci})).filter(c => c.m === idx);
+        const learned = cards.filter(c => state.fcStatus[c.ci] === "known").length;
+        const pct = cards.length ? Math.round((learned / cards.length) * 100) : 0;
+        return `<div class="module-bar-item">
+          <div class="module-bar-top"><span>${m}</span><span>${learned}/${cards.length}</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    function resetProgress() {
+      if (!confirm("Möchtest du deinen gesamten Lernstand wirklich zurücksetzen?")) return;
+      state = { practiceAnswers: {}, fcStatus: {}, lastExam: null };
+      saveState();
+      renderOverview();
+      renderPractice();
+      renderFlashcard();
+    }
+
+    // Summary
+    function renderSummary(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const wrap = document.getElementById("summaryAccordions");
+      wrap.innerHTML = SUMMARY_DATA.map((sec, i) => {
+        const pts = sec.points.filter(p => !q || p.toLowerCase().includes(q) || sec.module.toLowerCase().includes(q));
+        if (!pts.length && q) return "";
+        return `<div class="accordion-item ${i === 0 || q ? "open" : ""}">
+          <button class="accordion-header" onclick="this.parentElement.classList.toggle('open')">
+            <span>${sec.module}</span><span>▾</span>
+          </button>
+          <div class="accordion-body"><ul>${pts.map(p => `<li>${p}</li>`).join("")}</ul></div>
+        </div>`;
+      }).join("") || `<p class="muted">Keine Treffer für „${filter}“.</p>`;
+    }
+    document.getElementById("summarySearch").addEventListener("input", e => renderSummary(e.target.value));
+    renderSummary();
+
+    // Practice
+    let practiceList = [];
+    let practiceIdx = 0;
+    function getFilteredQuestions() {
+      const mod = practiceModSel.value;
+      const lvl = document.getElementById("practiceLevelFilter").value;
+      return QUESTIONS.map((q, qi) => ({ ...q, qi })).filter(q =>
+        (mod === "all" || q.m === Number(mod)) &&
+        (lvl === "all" || q.level === lvl)
+      );
+    }
+    function renderPractice() {
+      practiceList = getFilteredQuestions();
+      if (practiceIdx >= practiceList.length) practiceIdx = 0;
+      const container = document.getElementById("practiceContainer");
+      if (!practiceList.length) {
+        container.innerHTML = `<p class="muted">Keine Fragen für diesen Filter.</p>`;
+        document.getElementById("practiceCounter").textContent = "0 / 0";
+        return;
+      }
+      const item = practiceList[practiceIdx];
+      document.getElementById("practiceCounter").textContent = `Frage ${practiceIdx + 1} / ${practiceList.length}`;
+      const chosen = state.practiceAnswers[item.qi];
+      const answered = chosen !== undefined;
+
+      container.innerHTML = `
+        <div class="q-meta">
+          <span class="pill">${MODULES[item.m]}</span>
+          <span class="pill ${item.level === 'Szenario' ? 'pill-warn' : ''}">${item.level}</span>
+        </div>
+        <div class="question-text">${item.q}</div>
+        <div class="options-list">
+          ${item.opts.map((opt, oi) => {
+            let cls = "option-btn";
+            if (answered) {
+              if (oi === item.a) cls += " correct";
+              else if (oi === chosen) cls += " wrong";
+            }
+            return `<button class="${cls}" ${answered ? "disabled" : ""} onclick="answerPractice(${item.qi}, ${oi})">${String.fromCharCode(65+oi)}) ${opt}</button>`;
+          }).join("")}
+        </div>
+        ${answered ? `<div class="explanation"><strong>${chosen === item.a ? "Richtig!" : "Leider falsch."}</strong> ${item.exp}</div>` : ""}
+      `;
+      document.getElementById("practicePrev").disabled = practiceIdx === 0;
+      document.getElementById("practiceNext").disabled = practiceIdx === practiceList.length - 1;
+    }
+    function answerPractice(qi, oi) {
+      state.practiceAnswers[qi] = oi;
+      saveState();
+      renderPractice();
+      renderOverview();
+    }
+    practiceModSel.addEventListener("change", () => { practiceIdx = 0; renderPractice(); });
+    document.getElementById("practiceLevelFilter").addEventListener("change", () => { practiceIdx = 0; renderPractice(); });
+    document.getElementById("practicePrev").addEventListener("click", () => { if (practiceIdx > 0) { practiceIdx--; renderPractice(); } });
+    document.getElementById("practiceNext").addEventListener("click", () => { if (practiceIdx < practiceList.length - 1) { practiceIdx++; renderPractice(); } });
+
+    // Exam
+    let examItems = [];
+    let examIdx = 0;
+    let examAnswers = {};
+    let examFlags = {};
+    let examTimerId = null;
+    let examSecondsLeft = 0;
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startExam(mode) {
+      if (examTimerId) clearInterval(examTimerId);
+      if (mode === "standard") {
+        examItems = shuffle(QUESTIONS.map((q, i) => ({...q, qi: i}))).slice(0, 32);
+        examSecondsLeft = 60 * 60;
+        document.getElementById("examModeTitle").textContent = "Standard-Prüfung (32 Fragen)";
+      } else {
+        examItems = shuffle(QUESTIONS.map((q, i) => ({...q, qi: i})).filter(q => q.level === "Szenario"));
+        examSecondsLeft = 35 * 60;
+        document.getElementById("examModeTitle").textContent = "Szenario-Intensiv (18 Fragen)";
+      }
+      examIdx = 0;
+      examAnswers = {};
+      examFlags = {};
+      document.getElementById("examSetup").style.display = "none";
+      document.getElementById("examResult").style.display = "none";
+      document.getElementById("examActive").style.display = "block";
+      updateExamTimer();
+      examTimerId = setInterval(() => {
+        examSecondsLeft--;
+        updateExamTimer();
+        if (examSecondsLeft <= 0) finishExam();
+      }, 1000);
+      renderExamQuestion();
+    }
+
+    function updateExamTimer() {
+      const m = Math.floor(Math.max(0, examSecondsLeft) / 60);
+      const s = Math.max(0, examSecondsLeft) % 60;
+      const el = document.getElementById("examTimer");
+      el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      el.classList.toggle("low", examSecondsLeft < 300);
+    }
+
+    function renderExamQuestion() {
+      const item = examItems[examIdx];
+      document.getElementById("examProgressText").textContent = `Frage ${examIdx + 1} / ${examItems.length}`;
+      const chosen = examAnswers[examIdx];
+      document.getElementById("examQuestionBox").innerHTML = `
+        <div class="q-meta">
+          <span class="pill">${MODULES[item.m]}</span>
+          ${examFlags[examIdx] ? '<span class="pill pill-warn">⚑ Markiert</span>' : ''}
+        </div>
+        <div class="question-text">${item.q}</div>
+        <div class="options-list">
+          ${item.opts.map((opt, oi) => `
+            <button class="option-btn ${chosen === oi ? 'selected' : ''}" onclick="selectExamAnswer(${oi})">${String.fromCharCode(65+oi)}) ${opt}</button>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("examPrev").disabled = examIdx === 0;
+      document.getElementById("examNext").disabled = examIdx === examItems.length - 1;
+      document.getElementById("examFlagBtn").textContent = examFlags[examIdx] ? "⚑ Markierung entfernen" : "⚑ Markieren";
+
+      document.getElementById("examNavGrid").innerHTML = examItems.map((_, i) => {
+        let cls = "nav-dot";
+        if (examAnswers[i] !== undefined) cls += " answered";
+        if (examFlags[i]) cls += " flagged";
+        if (i === examIdx) cls += " current";
+        return `<button class="${cls}" onclick="examIdx=${i};renderExamQuestion();">${i+1}</button>`;
+      }).join("");
+    }
+
+    function selectExamAnswer(oi) { examAnswers[examIdx] = oi; renderExamQuestion(); }
+    document.getElementById("examPrev").addEventListener("click", () => { if (examIdx > 0) { examIdx--; renderExamQuestion(); } });
+    document.getElementById("examNext").addEventListener("click", () => { if (examIdx < examItems.length - 1) { examIdx++; renderExamQuestion(); } });
+    document.getElementById("examFlagBtn").addEventListener("click", () => { examFlags[examIdx] = !examFlags[examIdx]; renderExamQuestion(); });
+
+    function finishExam() {
+      if (examTimerId) { clearInterval(examTimerId); examTimerId = null; }
+      let score = 0;
+      const reviewHtml = examItems.map((item, i) => {
+        const chosen = examAnswers[i];
+        const ok = chosen === item.a;
+        if (ok) score++;
+        return `<div style="border-top:1px solid var(--border); padding:12px 0;">
+          <div style="font-weight:600; margin-bottom:4px;">${i+1}. ${item.q}</div>
+          <div style="font-size:0.88rem; color:${ok ? 'var(--success)' : 'var(--danger)'};">
+            Deine Antwort: ${chosen !== undefined ? String.fromCharCode(65+chosen)+') '+item.opts[chosen] : 'Keine Antwort'}
+          </div>
+          ${!ok ? `<div style="font-size:0.88rem; color:var(--success);">Richtig: ${String.fromCharCode(65+item.a)}) ${item.opts[item.a]}</div>` : ''}
+          <div class="muted" style="margin-top:4px;">${item.exp}</div>
+        </div>`;
+      }).join("");
+
+      const pct = Math.round((score / examItems.length) * 100);
+      const passed = pct >= 60;
+      state.lastExam = { score, total: examItems.length, pct, passed };
+      saveState();
+
+      document.getElementById("examActive").style.display = "none";
+      const res = document.getElementById("examResult");
+      res.style.display = "block";
+      res.innerHTML = `
+        <h2>${passed ? "🎉 Bestanden!" : "Leider nicht bestanden"}</h2>
+        <p style="font-size:1.1rem; margin:8px 0 14px;">Ergebnis: <strong>${score} / ${examItems.length} (${pct} %)</strong> · Bestehensgrenze: 60 %</p>
+        <div style="display:flex; gap:10px; margin-bottom:16px;">
+          <button class="btn btn-primary" onclick="startExam('standard')">Neue Standard-Prüfung</button>
+          <button class="btn" onclick="document.getElementById('examResult').style.display='none';document.getElementById('examSetup').style.display='block';">Zur Auswahl</button>
+        </div>
+        <h3>Detailliertes Review</h3>
+        ${reviewHtml}
+      `;
+      renderOverview();
+    }
+
+    // Flashcards
+    let fcList = [];
+    let fcIdx = 0;
+    function getFilteredCards() {
+      const mod = fcModSel.value;
+      const onlyUnlearned = document.getElementById("fcOnlyUnlearned").checked;
+      return FLASHCARDS.map((c, ci) => ({...c, ci})).filter(c =>
+        (mod === "all" || c.m === Number(mod)) &&
+        (!onlyUnlearned || state.fcStatus[c.ci] !== "known")
+      );
+    }
+    function renderFlashcard(preserve = false) {
+      if (!preserve) fcList = getFilteredCards();
+      if (fcIdx >= fcList.length) fcIdx = 0;
+      document.getElementById("flashcardEl").classList.remove("flipped");
+      if (!fcList.length) {
+        document.getElementById("fcCounter").textContent = "0 / 0";
+        document.getElementById("fcModBadge").textContent = "Fertig";
+        document.getElementById("fcFrontText").textContent = "Alle Karten in diesem Filter gelernt!";
+        document.getElementById("fcBackText").textContent = "";
+        document.getElementById("fcHintText").textContent = "";
+        return;
+      }
+      const c = fcList[fcIdx];
+      document.getElementById("fcCounter").textContent = `Karte ${fcIdx + 1} / ${fcList.length}`;
+      document.getElementById("fcModBadge").textContent = MODULES[c.m] + (state.fcStatus[c.ci] === "known" ? " · ✓ Gewusst" : "");
+      document.getElementById("fcFrontText").textContent = c.front;
+      document.getElementById("fcBackText").textContent = c.back;
+      document.getElementById("fcHintText").textContent = c.hint ? "Merksatz / Beispiel: " + c.hint : "";
+    }
+    function flipCard() { document.getElementById("flashcardEl").classList.toggle("flipped"); }
+    fcModSel.addEventListener("change", () => { fcIdx = 0; renderFlashcard(); });
+    document.getElementById("fcOnlyUnlearned").addEventListener("change", () => { fcIdx = 0; renderFlashcard(); });
+    document.getElementById("fcPrev").addEventListener("click", () => { if (fcIdx > 0) { fcIdx--; renderFlashcard(true); } });
+    document.getElementById("fcNext").addEventListener("click", () => { if (fcIdx < fcList.length - 1) { fcIdx++; renderFlashcard(true); } });
+    document.getElementById("fcShuffle").addEventListener("click", () => { fcList = shuffle(fcList); fcIdx = 0; renderFlashcard(true); });
+    document.getElementById("fcMarkKnown").addEventListener("click", () => {
+      if (!fcList.length) return;
+      state.fcStatus[fcList[fcIdx].ci] = "known";
+      saveState();
+      if (fcIdx < fcList.length - 1) fcIdx++;
+      renderFlashcard();
+      renderOverview();
+    });
+    document.getElementById("fcMarkReview").addEventListener("click", () => {
+      if (!fcList.length) return;
+      state.fcStatus[fcList[fcIdx].ci] = "review";
+      saveState();
+      if (fcIdx < fcList.length - 1) fcIdx++;
+      renderFlashcard(true);
+      renderOverview();
+    });
+
+    // Init
+    renderOverview();
+    renderPractice();
+    renderFlashcard();
+  </script>
+</body>
+</html>
